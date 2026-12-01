@@ -10,7 +10,7 @@ tips, and share a simple link with supporters.
 - ArcTipJar contract: `0xB65396797aeC75F7B4a0e2661af16319f8D8FfF9`
 - USDC ERC-20 interface: `0x3600000000000000000000000000000000000000`
 
-## Grant Summary
+## Overview
 
 ArcTipJar brings a creator-friendly USDC tipping flow to Arc Testnet. The app
 supports RainbowKit wallet connection, Arc Testnet network setup, Supabase
