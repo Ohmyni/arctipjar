@@ -1,14 +1,19 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { isAddress } from "viem";
+import { ArcTestnetNotice } from "@/components/add-arc-network-button";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import {
-  AddArcNetworkButton,
-  ArcTestnetNotice,
-} from "@/components/add-arc-network-button";
-import { ConnectWalletButton } from "@/components/connect-wallet-button";
+  cardClass,
+  Eyebrow,
+  hintClass,
+  inputClass,
+  labelClass,
+  primaryButtonClass,
+} from "@/components/ui";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 
 function normalizeUsername(value: string) {
@@ -81,65 +86,44 @@ export default function CreatePage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#06111f] px-6 py-10 text-white">
-      <div className="mx-auto max-w-6xl">
-        <div className="mb-10 flex items-center justify-between">
-          <Link href="/" className="font-bold text-white">
-            ArcTipJar
-          </Link>
-          <div className="flex items-center gap-3">
-            <Link
-              href="/arc"
-              className="hidden rounded-lg border border-white/15 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:bg-white/10 sm:inline-flex"
-            >
-              View Arc jar
-            </Link>
-            <AddArcNetworkButton />
-            <ConnectWalletButton />
-          </div>
-        </div>
-
-        <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
+    <div className="flex min-h-screen flex-col bg-ink text-slate-100">
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">
+        <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
           <section>
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-cyan-200">
-              Creator onboarding
-            </p>
-            <h1 className="mt-4 text-4xl font-bold tracking-tight md:text-5xl">
-              Create your public jar
+            <Eyebrow>Create</Eyebrow>
+            <h1 className="mt-3 text-4xl font-semibold tracking-tight">
+              Create your jar
             </h1>
-            <p className="mt-4 max-w-xl text-lg leading-8 text-slate-300">
-              Publish a shareable ArcTipJar profile and choose the wallet that
-              receives every USDC tip.
+            <p className="mt-3 max-w-xl leading-7 text-slate-300">
+              Your jar gets a public page. Tips sent from it go to the
+              recipient wallet you set here.
             </p>
-            <p className="mt-4 rounded-lg border border-cyan-300/20 bg-cyan-300/10 p-4 text-sm leading-6 text-cyan-50">
-              Profiles are saved with Supabase. Public jar pages route Arc
-              Testnet USDC tips to the recipient wallet on the profile.
-            </p>
-            <div className="mt-4">
+            <div className="mt-5 max-w-xl">
               <ArcTestnetNotice />
             </div>
 
-            <div className="mt-8 rounded-lg border border-cyan-300/20 bg-cyan-300/10 p-5">
-              <p className="text-sm font-semibold text-cyan-100">
-                Your shareable link
+            <div className={`${cardClass} mt-6 p-5`}>
+              <p className="text-sm font-semibold text-slate-200">
+                Your link
               </p>
-              <p className="mt-2 break-all font-mono text-sm text-cyan-50">
+              <p className="mt-2 break-all font-mono text-sm text-accent/90">
                 arctipjar.vercel.app/{previewUsername}
               </p>
-              <p className="mt-3 text-sm leading-6 text-slate-300">
-                Share this public page with supporters after creating your jar.
-                Tips sent from the page settle through the ArcTipJar contract.
+              <p className="mt-2.5 text-sm leading-6 text-slate-400">
+                Share it after creating your jar. Tips settle through the
+                ArcTipJar contract.
               </p>
             </div>
           </section>
 
           <form
             onSubmit={handleSubmit}
-            className="rounded-lg border border-white/10 bg-white/[0.06] p-6 shadow-2xl shadow-cyan-950/30"
+            className={`${cardClass} p-6`}
           >
             <div className="grid gap-5 md:grid-cols-2">
               <div>
-                <label className="text-sm font-medium text-slate-200" htmlFor="username">
+                <label className={labelClass} htmlFor="username">
                   Username
                 </label>
                 <input
@@ -148,18 +132,15 @@ export default function CreatePage() {
                   value={username}
                   onChange={(event) => setUsername(event.target.value)}
                   placeholder="builder-name"
-                  className="mt-2 w-full rounded-lg border border-white/10 bg-slate-950/80 px-4 py-3 outline-none transition placeholder:text-slate-600 focus:border-cyan-300/70"
+                  className={`${inputClass} mt-2`}
                 />
-                <p className="mt-2 text-xs leading-5 text-slate-500">
+                <p className={hintClass}>
                   Letters, numbers, and hyphens only.
                 </p>
               </div>
 
               <div>
-                <label
-                  className="text-sm font-medium text-slate-200"
-                  htmlFor="displayName"
-                >
+                <label className={labelClass} htmlFor="displayName">
                   Display name
                 </label>
                 <input
@@ -168,12 +149,12 @@ export default function CreatePage() {
                   value={displayName}
                   onChange={(event) => setDisplayName(event.target.value)}
                   placeholder="Arc Builder"
-                  className="mt-2 w-full rounded-lg border border-white/10 bg-slate-950/80 px-4 py-3 outline-none transition placeholder:text-slate-600 focus:border-cyan-300/70"
+                  className={`${inputClass} mt-2`}
                 />
               </div>
 
               <div className="md:col-span-2">
-                <label className="text-sm font-medium text-slate-200" htmlFor="wallet">
+                <label className={labelClass} htmlFor="wallet">
                   Recipient wallet
                 </label>
                 <input
@@ -182,15 +163,15 @@ export default function CreatePage() {
                   value={recipientWallet}
                   onChange={(event) => setRecipientWallet(event.target.value)}
                   placeholder="0x..."
-                  className="mt-2 w-full rounded-lg border border-white/10 bg-slate-950/80 px-4 py-3 font-mono outline-none transition placeholder:text-slate-600 focus:border-cyan-300/70"
+                  className={`${inputClass} mt-2 font-mono`}
                 />
-                <p className="mt-2 text-xs leading-5 text-slate-500">
-                  This wallet receives USDC tips sent from your public jar.
+                <p className={hintClass}>
+                  This wallet receives the USDC tips sent from your jar.
                 </p>
               </div>
 
               <div className="md:col-span-2">
-                <label className="text-sm font-medium text-slate-200" htmlFor="bio">
+                <label className={labelClass} htmlFor="bio">
                   Bio
                 </label>
                 <textarea
@@ -199,12 +180,12 @@ export default function CreatePage() {
                   value={bio}
                   onChange={(event) => setBio(event.target.value)}
                   placeholder="Tell supporters what their tips help fund."
-                  className="mt-2 min-h-32 w-full rounded-lg border border-white/10 bg-slate-950/80 px-4 py-3 outline-none transition placeholder:text-slate-600 focus:border-cyan-300/70"
+                  className={`${inputClass} mt-2 min-h-32`}
                 />
               </div>
 
               <div className="md:col-span-2">
-                <label className="text-sm font-medium text-slate-200" htmlFor="link">
+                <label className={labelClass} htmlFor="link">
                   Project / social link
                 </label>
                 <input
@@ -214,7 +195,7 @@ export default function CreatePage() {
                   value={socialLink}
                   onChange={(event) => setSocialLink(event.target.value)}
                   placeholder="https://x.com/..."
-                  className="mt-2 w-full rounded-lg border border-white/10 bg-slate-950/80 px-4 py-3 outline-none transition placeholder:text-slate-600 focus:border-cyan-300/70"
+                  className={`${inputClass} mt-2`}
                 />
               </div>
             </div>
@@ -228,17 +209,14 @@ export default function CreatePage() {
             <button
               type="submit"
               disabled={isSaving}
-              className="mt-6 w-full rounded-lg bg-cyan-300 px-5 py-3 font-semibold text-slate-950 transition hover:bg-cyan-200 disabled:cursor-not-allowed disabled:bg-cyan-300/60"
+              className={`${primaryButtonClass} mt-6 w-full`}
             >
-              {isSaving ? "Creating public jar..." : "Create public jar"}
+              {isSaving ? "Creating jar..." : "Create jar"}
             </button>
-            <p className="mt-4 text-center text-sm text-slate-500">
-              ArcTipJar currently supports Arc Testnet. Mainnet tipping is not
-              enabled.
-            </p>
           </form>
         </div>
-      </div>
-    </main>
+      </main>
+      <SiteFooter />
+    </div>
   );
 }
