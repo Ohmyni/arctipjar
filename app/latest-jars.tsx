@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { cardClass } from "@/components/ui";
+import { Avatar, cardClass } from "@/components/ui";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
 
 type JarSummary = {
   username: string;
   displayName: string;
+  bio: string;
 };
 
 const LATEST_JARS_SHOWN = 6;
@@ -27,7 +28,7 @@ export function LatestJars() {
 
       const { data, error } = await supabase
         .from("profiles")
-        .select("username, display_name, created_at")
+        .select("username, display_name, bio, created_at")
         .order("created_at", { ascending: false })
         .limit(LATEST_JARS_SHOWN);
 
@@ -39,6 +40,7 @@ export function LatestJars() {
           .map((row) => ({
             username: row.username as string,
             displayName: row.display_name as string,
+            bio: (row.bio as string | null) ?? "",
           })),
       );
     }
@@ -55,29 +57,34 @@ export function LatestJars() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-6 pb-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-xl font-semibold tracking-tight">Latest jars</h2>
-        <p className="text-xs text-slate-500">Newest public profiles</p>
-      </div>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <section className="mx-auto w-full max-w-6xl px-5 pb-14 sm:px-6">
+      <h2 className="text-2xl font-semibold tracking-tight">Latest jars</h2>
+      <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {jars.map((jar) => (
           <Link
             key={jar.username}
             href={`/${jar.username}`}
-            className={`${cardClass} flex items-center gap-3.5 p-4 transition hover:border-accent/40`}
+            className={`${cardClass} group p-5 transition hover:border-line-bright`}
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-base font-bold text-accent-ink">
-              {jar.displayName.slice(0, 1).toUpperCase()}
-            </span>
-            <span className="min-w-0">
-              <span className="block truncate font-semibold">
-                {jar.displayName}
+            <span className="flex items-center gap-3.5">
+              <Avatar
+                seed={jar.username}
+                className="h-12 w-12 rounded-2xl"
+              />
+              <span className="min-w-0">
+                <span className="block truncate font-semibold tracking-tight">
+                  {jar.displayName}
+                </span>
+                <span className="block truncate text-sm text-slate-500">
+                  @{jar.username}
+                </span>
               </span>
-              <span className="block truncate text-sm text-slate-400">
-                @{jar.username}
-              </span>
             </span>
+            {jar.bio ? (
+              <span className="mt-3.5 line-clamp-2 block text-sm leading-6 text-slate-400">
+                {jar.bio}
+              </span>
+            ) : null}
           </Link>
         ))}
       </div>

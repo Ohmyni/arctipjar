@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { AddressLink, cardClass } from "@/components/ui";
-import { formatTimestamp, formatUsdc } from "@/lib/format";
+import { cardClass, TipFeedRow } from "@/components/ui";
 import {
   fetchTipEvents,
   TIP_LOG_BLOCK_RANGE_LABEL,
@@ -56,19 +55,37 @@ export function RecentTips() {
 
   return (
     <section className={`${cardClass} overflow-hidden`}>
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line px-5 py-4">
-        <h2 className="text-lg font-semibold tracking-tight">Recent tips</h2>
-        <p className="text-xs text-slate-500">
-          Arc Testnet · last {TIP_LOG_BLOCK_RANGE_LABEL} blocks
-        </p>
+      <div className="flex items-center justify-between gap-2 border-b border-line px-5 py-4 sm:px-6">
+        <h2 className="flex items-center gap-2.5 text-[15px] font-semibold tracking-tight">
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+          </span>
+          Live tips
+        </h2>
+        <Link
+          href="/dashboard"
+          className="text-sm font-medium text-slate-400 transition hover:text-accent-hover"
+        >
+          All activity
+        </Link>
       </div>
 
       {isLoading ? (
-        <p className="px-5 py-10 text-sm text-slate-400">
-          Loading onchain tips…
-        </p>
+        <ul aria-hidden="true">
+          {[0, 1, 2].map((row) => (
+            <li
+              key={row}
+              className="flex items-center gap-3.5 border-b border-line px-5 py-4 last:border-b-0 sm:px-6"
+            >
+              <span className="h-10 w-10 animate-pulse rounded-xl bg-white/5" />
+              <span className="h-4 flex-1 animate-pulse rounded bg-white/5" />
+              <span className="h-4 w-16 animate-pulse rounded bg-white/5" />
+            </li>
+          ))}
+        </ul>
       ) : hasError ? (
-        <p className="px-5 py-10 text-sm text-slate-400">
+        <p className="px-5 py-12 text-sm text-slate-400 sm:px-6">
           Onchain activity could not be loaded.{" "}
           <Link
             href="/dashboard"
@@ -78,53 +95,26 @@ export function RecentTips() {
           </Link>
         </p>
       ) : events.length === 0 ? (
-        <p className="px-5 py-10 text-sm text-slate-400">
+        <p className="px-5 py-12 text-sm text-slate-400 sm:px-6">
           No tips in the last {TIP_LOG_BLOCK_RANGE_LABEL} blocks yet.{" "}
           <Link
             href="/arc"
             className="font-medium text-accent/90 hover:text-accent-hover"
           >
-            Open the demo jar
+            Tip the demo jar
           </Link>
         </p>
       ) : (
         <ul className="divide-y divide-line">
           {events.slice(0, FEED_TIPS_SHOWN).map((event) => (
-            <li
+            <TipFeedRow
               key={`${event.txHash}-${event.logIndex}`}
-              className="flex items-start justify-between gap-4 px-5 py-3.5"
-            >
-              <div className="min-w-0 text-sm">
-                <p className="text-slate-300">
-                  <AddressLink address={event.sender} />
-                  <span className="text-slate-500"> → </span>
-                  <AddressLink address={event.creator} />
-                </p>
-                {event.message ? (
-                  <p className="mt-0.5 truncate text-slate-400">
-                    “{event.message}”
-                  </p>
-                ) : null}
-                <p className="mt-0.5 text-xs text-slate-500">
-                  {formatTimestamp(event.timestamp)}
-                </p>
-              </div>
-              <p className="shrink-0 font-semibold tabular-nums">
-                {formatUsdc(event.amount)}
-              </p>
-            </li>
+              event={event}
+              mode="global"
+            />
           ))}
         </ul>
       )}
-
-      <div className="border-t border-line px-5 py-3.5">
-        <Link
-          href="/dashboard"
-          className="text-sm font-medium text-accent/90 transition hover:text-accent-hover"
-        >
-          View all activity
-        </Link>
-      </div>
     </section>
   );
 }

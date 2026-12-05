@@ -13,13 +13,21 @@
   /* ArcTipJar design tokens. One dark surface scale, one accent.
      Status colors stay semantic: emerald = confirmed/live,
      amber = pending/warning, red = error. */
-  --color-ink: #060d18;
-  --color-surface: #0c1828;
+  --color-ink: #050b14;
+  --color-panel: #0a1524;
+  --color-surface: #0d1a2e;
+  --color-raise: #12233c;
   --color-well: #060f1c;
-  --color-line: #1e2c3f;
+  --color-line: #1c2b42;
+  --color-line-bright: #2b4062;
   --color-accent: #67e8f9;
   --color-accent-hover: #a5f3fc;
   --color-accent-ink: #051923;
+
+  --shadow-panel: 0 1px 0 0 rgb(255 255 255 / 0.04) inset,
+    0 16px 40px -16px rgb(0 0 0 / 0.55);
+  --shadow-pop: 0 1px 0 0 rgb(255 255 255 / 0.05) inset,
+    0 24px 56px -20px rgb(0 0 0 / 0.7);
 }
 
 body {
