@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AddressLink, cardClass, StatCard } from "@/components/ui";
-import { formatTimestamp, formatUsdc } from "@/lib/format";
+import { AddressLink, Stat, TipFeedRow } from "@/components/ui";
+import { formatRelativeTime, formatUsdc } from "@/lib/format";
 import {
   fetchTipEvents,
   TIP_LOG_BLOCK_RANGE_LABEL,
@@ -66,93 +66,81 @@ export function DashboardEvents() {
   const supporterCount = new Set(
     events.map((event) => event.sender.toLowerCase()),
   ).size;
-  const windowScope = `Last ${TIP_LOG_BLOCK_RANGE_LABEL} blocks`;
 
   return (
     <div>
-      <div className="grid gap-4 md:grid-cols-3">
-        <StatCard
+      <div className="mt-8 grid grid-cols-3 gap-4 border-y border-line py-7">
+        <Stat
           label="Total tipped"
-          value={formatUsdc(totalTipped)}
-          scope={`All jars · ${windowScope.toLowerCase()}`}
+          value={isLoading ? "…" : formatUsdc(totalTipped)}
         />
-        <StatCard
-          label="Tips"
-          value={String(events.length)}
-          scope="TipSent events in the window"
-        />
-        <StatCard
+        <Stat label="Tips" value={isLoading ? "…" : String(events.length)} />
+        <Stat
           label="Supporters"
-          value={String(supporterCount)}
-          scope="Unique senders in the window"
+          value={isLoading ? "…" : String(supporterCount)}
         />
       </div>
 
-      <section className={`${cardClass} mt-6 overflow-hidden`}>
-        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line px-5 py-4">
-          <h2 className="text-lg font-semibold tracking-tight">Recent tips</h2>
-          <p className="text-xs text-slate-500">
-            Refreshes automatically as TipSent events are indexed
+      {isLoading ? (
+        <p className="py-16 text-center text-sm text-slate-500">Loading…</p>
+      ) : error ? (
+        <div className="py-16 text-center">
+          <p className="text-lg font-semibold">Tip history could not be loaded</p>
+          <p className="mt-2 text-sm text-slate-400">{error}</p>
+        </div>
+      ) : events.length === 0 ? (
+        <div className="py-16 text-center">
+          <p className="text-lg font-semibold">No recent tips</p>
+          <p className="mt-2 text-sm text-slate-400">
+            No TipSent events in the latest {TIP_LOG_BLOCK_RANGE_LABEL}{" "}
+            blocks.
           </p>
         </div>
+      ) : (
+        <>
+          <ul className="divide-y divide-line md:hidden">
+            {events.map((event) => (
+              <TipFeedRow
+                key={`${event.txHash}-${event.logIndex}`}
+                event={event}
+                mode="global"
+                flush
+              />
+            ))}
+          </ul>
 
-        {isLoading ? (
-          <div className="px-5 py-16 text-center text-slate-400">
-            Loading Arc Testnet events…
-          </div>
-        ) : error ? (
-          <div className="px-5 py-16 text-center">
-            <p className="text-lg font-semibold text-white">
-              Tip history could not be loaded
-            </p>
-            <p className="mt-2 text-sm text-slate-400">{error}</p>
-          </div>
-        ) : events.length === 0 ? (
-          <div className="px-5 py-16 text-center">
-            <p className="text-lg font-semibold text-white">
-              No recent tips found
-            </p>
-            <p className="mt-2 text-slate-400">
-              No TipSent events were found in the latest{" "}
-              {TIP_LOG_BLOCK_RANGE_LABEL} blocks. Tips from earlier blocks
-              are not shown here.
-            </p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] text-left text-sm">
-              <thead className="bg-well text-slate-400">
-                <tr>
-                  <th className="px-5 py-3.5 font-medium">Time</th>
-                  <th className="px-5 py-3.5 font-medium">Sender</th>
-                  <th className="px-5 py-3.5 font-medium">Creator</th>
-                  <th className="px-5 py-3.5 font-medium">Amount</th>
-                  <th className="px-5 py-3.5 font-medium">Message</th>
-                  <th className="px-5 py-3.5 font-medium">Tx</th>
+          <div className="hidden overflow-x-auto md:block">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="text-xs uppercase tracking-[0.12em] text-slate-500">
+                  <th className="py-4 pr-5 font-medium">Sender</th>
+                  <th className="px-5 py-4 font-medium">Creator</th>
+                  <th className="px-5 py-4 font-medium">Message</th>
+                  <th className="px-5 py-4 text-right font-medium">Amount</th>
+                  <th className="py-4 pl-5 text-right font-medium">Time</th>
                 </tr>
               </thead>
               <tbody>
                 {events.map((event) => (
                   <tr
                     key={`${event.txHash}-${event.logIndex}`}
-                    className="border-t border-line transition hover:bg-white/[0.03]"
+                    className="border-t border-line transition hover:bg-white/[0.02]"
                   >
-                    <td className="whitespace-nowrap px-5 py-3.5 text-slate-400 tabular-nums">
-                      {formatTimestamp(event.timestamp)}
-                    </td>
-                    <td className="px-5 py-3.5">
+                    <td className="py-4 pr-5">
                       <AddressLink address={event.sender} />
                     </td>
-                    <td className="px-5 py-3.5">
+                    <td className="px-5 py-4">
                       <AddressLink address={event.creator} />
                     </td>
-                    <td className="px-5 py-3.5 font-semibold tabular-nums">
-                      {formatUsdc(event.amount)}
-                    </td>
-                    <td className="max-w-xs px-5 py-3.5 text-slate-300">
+                    <td className="max-w-xs px-5 py-4 text-slate-300">
                       {event.message || "—"}
                     </td>
-                    <td className="px-5 py-3.5">
+                    <td className="px-5 py-4 text-right text-[15px] font-semibold tabular-nums">
+                      {formatUsdc(event.amount)}
+                    </td>
+                    <td className="py-4 pl-5 text-right whitespace-nowrap text-slate-400 tabular-nums">
+                      {formatRelativeTime(event.timestamp)}{" "}
+                      <span className="text-slate-700">·</span>{" "}
                       <AddressLink address={event.txHash} kind="tx" />
                     </td>
                   </tr>
@@ -160,8 +148,8 @@ export function DashboardEvents() {
               </tbody>
             </table>
           </div>
-        )}
-      </section>
+        </>
+      )}
     </div>
   );
 }
