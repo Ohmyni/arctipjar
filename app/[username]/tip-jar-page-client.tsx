@@ -3,14 +3,13 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { isAddress } from "viem";
-import { ArcTestnetNotice } from "@/components/add-arc-network-button";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import {
   AddressLink,
-  cardClass,
+  Avatar,
+  focalCardClass,
   primaryButtonClass,
-  wellClass,
 } from "@/components/ui";
 import {
   defaultArcProfile,
@@ -113,8 +112,8 @@ export function TipJarPageClient({ username }: TipJarPageClientProps) {
     return (
       <div className="flex min-h-screen flex-col bg-ink text-slate-100">
         <SiteHeader />
-        <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-16">
-          <p className="text-slate-400">Loading tip jar…</p>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-16 sm:px-6">
+          <p className="text-slate-500">Loading…</p>
         </main>
         <SiteFooter />
       </div>
@@ -125,17 +124,17 @@ export function TipJarPageClient({ username }: TipJarPageClientProps) {
     return (
       <div className="flex min-h-screen flex-col bg-ink text-slate-100">
         <SiteHeader />
-        <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-16">
-          <section className={`${cardClass} mx-auto max-w-2xl p-8 text-center`}>
-            <h1 className="text-3xl font-semibold tracking-tight">
-              {loadFailed ? "Tip jar could not be loaded" : "Tip jar not found"}
+        <main className="mx-auto flex w-full max-w-6xl flex-1 items-start px-5 py-20 sm:px-6">
+          <section className="mx-auto max-w-lg text-center">
+            <h1 className="text-4xl font-semibold tracking-tight">
+              {loadFailed ? "Could not load this jar" : "Jar not found"}
             </h1>
-            <p className="mt-3 text-slate-400">
+            <p className="mt-3 leading-7 text-slate-400">
               {loadError ?? `No tip jar exists for @${normalizedUsername}.`}
             </p>
             <Link
               href="/create"
-              className={`${primaryButtonClass} mt-6 inline-block`}
+              className={`${primaryButtonClass} mt-7 inline-block`}
             >
               Create your jar
             </Link>
@@ -146,67 +145,55 @@ export function TipJarPageClient({ username }: TipJarPageClientProps) {
     );
   }
 
-  const initial = profile.displayName.slice(0, 1).toUpperCase() || "A";
-
   return (
     <div className="flex min-h-screen flex-col bg-ink text-slate-100">
       <SiteHeader />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">
-        <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-          <section className={`${cardClass} p-6`}>
-            <div className="flex items-start gap-5">
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-accent text-2xl font-bold text-accent-ink">
-                {initial}
-              </div>
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-3">
-                  <h1 className="text-3xl font-semibold tracking-tight">
-                    {profile.displayName}
-                  </h1>
-                  <span className="rounded-full border border-line px-2.5 py-0.5 text-xs font-medium text-slate-300">
-                    Arc Testnet
-                  </span>
-                </div>
-                <p className="mt-1 text-slate-400">@{profile.username}</p>
-                <p className="mt-3 leading-7 text-slate-300">
-                  {profile.bio || "Send a USDC tip on Arc Testnet and leave a note."}
-                </p>
-                {profile.socialLink ? (
-                  <a
-                    href={profile.socialLink}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-3 inline-block break-all text-sm font-medium text-accent/90 transition hover:text-accent-hover"
-                  >
-                    {profile.socialLink}
-                  </a>
-                ) : null}
-              </div>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-10 sm:px-6 lg:py-14">
+        <div className="grid gap-10 lg:grid-cols-[1fr_420px] lg:gap-x-14">
+          <header className="lg:col-start-1">
+            <Avatar
+              seed={profile.username}
+              className="h-20 w-20 rounded-3xl sm:h-24 sm:w-24"
+            />
+            <h1 className="mt-5 text-4xl font-semibold tracking-tight sm:text-5xl">
+              {profile.displayName}
+            </h1>
+            <p className="mt-2 text-lg text-slate-500">
+              @{profile.username}
+            </p>
+            {profile.bio ? (
+              <p className="mt-4 max-w-lg text-[17px] leading-8 text-slate-300">
+                {profile.bio}
+              </p>
+            ) : null}
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+              <span className="inline-flex items-center gap-2 rounded-full border border-line bg-panel py-1.5 pl-3 pr-3.5">
+                <span className="text-slate-500">Tips to</span>
+                <AddressLink address={profile.recipientWallet} />
+              </span>
+              {profile.socialLink ? (
+                <a
+                  href={profile.socialLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="break-all font-medium text-accent/90 transition hover:text-accent-hover"
+                >
+                  {profile.socialLink}
+                </a>
+              ) : null}
             </div>
+          </header>
 
-            <div className="mt-6 grid gap-3 border-t border-line pt-6 sm:grid-cols-2">
-              <div className={`${wellClass} p-4`}>
-                <p className="text-sm text-slate-400">Recipient</p>
-                <p className="mt-1.5 text-sm">
-                  <AddressLink address={profile.recipientWallet} />
-                </p>
-              </div>
-              <div className={`${wellClass} p-4`}>
-                <p className="text-sm text-slate-400">Network</p>
-                <p className="mt-1.5 font-semibold">Arc Testnet</p>
-              </div>
-            </div>
-          </section>
-
-          <section className={`${cardClass} p-6`}>
+          <section
+            className={`${focalCardClass} h-fit p-6 sm:p-7 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1`}
+          >
             <TipForm profile={profile} />
-            <div className="mt-5">
-              <ArcTestnetNotice />
-            </div>
           </section>
-        </div>
 
-        <JarActivity recipientWallet={profile.recipientWallet} />
+          <div className="lg:col-start-1">
+            <JarActivity recipientWallet={profile.recipientWallet} />
+          </div>
+        </div>
       </main>
       <SiteFooter />
     </div>

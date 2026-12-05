@@ -120,25 +120,7 @@ export function TipForm({ profile }: TipFormProps) {
     if (status === "sent") {
       return "Tip sent successfully.";
     }
-    if (!walletConnected) {
-      return "Connect your wallet to send a tip.";
-    }
-    if (!isCorrectNetwork) {
-      return "Switch to Arc Testnet to send a tip.";
-    }
-    if (!hasContract) {
-      return "ArcTipJar contract address is not configured.";
-    }
-    if (!hasCreator) {
-      return "Recipient wallet is not configured for this tip jar.";
-    }
-    if (isCreatorWallet) {
-      return "You are connected with the creator wallet. Use another wallet to test sending a tip.";
-    }
-    if (amountInBaseUnits <= BigInt(0)) {
-      return "Enter an amount greater than 0.";
-    }
-    return "Ready to send USDC on Arc Testnet.";
+    return null;
   })();
 
   async function sendTip() {
@@ -208,10 +190,6 @@ export function TipForm({ profile }: TipFormProps) {
   return (
     <div>
       <h2 className="text-2xl font-semibold tracking-tight">Send a tip</h2>
-      <p className="mt-1 text-sm text-slate-400">
-        USDC to @{profile.username} on Arc Testnet, through the ArcTipJar
-        contract.
-      </p>
 
       <div className="mt-6 grid grid-cols-3 gap-3">
         {suggestedAmounts.map((suggestedAmount) => (
@@ -220,16 +198,16 @@ export function TipForm({ profile }: TipFormProps) {
             type="button"
             onClick={() => setAmount(suggestedAmount)}
             aria-pressed={amount === suggestedAmount}
-            className={`rounded-lg border px-3 py-4 text-center transition ${
+            className={`rounded-xl border px-3 py-5 text-center transition ${
               amount === suggestedAmount
                 ? "border-accent/70 bg-accent/10"
-                : "border-line bg-well hover:border-accent/40"
+                : "border-line bg-well hover:border-line-bright"
             }`}
           >
-            <span className="block text-2xl font-semibold tabular-nums">
+            <span className="block text-3xl font-semibold tabular-nums">
               {suggestedAmount}
             </span>
-            <span className="text-xs font-medium text-slate-400">USDC</span>
+            <span className="text-xs font-medium text-slate-500">USDC</span>
           </button>
         ))}
       </div>
@@ -284,62 +262,65 @@ export function TipForm({ profile }: TipFormProps) {
         </div>
       ) : null}
 
-      <p
-        className={`mt-5 rounded-lg border p-3 text-sm ${
-          !disabledReason && !isBusy
-            ? "border-emerald-300/25 bg-emerald-300/10 text-emerald-100"
-            : "border-amber-300/25 bg-amber-300/10 text-amber-100"
-        }`}
-      >
-        {statusMessage}
-      </p>
-
       {status !== "idle" ? (
-        <ol className="mt-4 flex items-center gap-2 text-xs font-medium">
-          {tipSteps.map((step, index) => {
-            const state = stepState(index, status);
-            return (
-              <li key={step} className="flex items-center gap-2">
-                {index > 0 ? (
-                  <span className="h-px w-6 bg-line" aria-hidden="true" />
-                ) : null}
-                <span
-                  className={
-                    state === "done"
-                      ? "text-emerald-300"
-                      : state === "current"
-                        ? "text-accent"
-                        : "text-slate-500"
-                  }
-                >
-                  {index + 1}. {step}
-                  {state === "done" ? " ✓" : ""}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
+        <div className="mt-6">
+          <p
+            className={`text-sm font-medium ${
+              status === "sent" ? "text-emerald-300" : "text-accent"
+            }`}
+          >
+            {statusMessage}
+          </p>
+          <ol className="mt-3 flex items-center gap-2 text-[13px] font-medium">
+            {tipSteps.map((step, index) => {
+              const state = stepState(index, status);
+              return (
+                <li key={step} className="flex items-center gap-2">
+                  {index > 0 ? (
+                    <span className="h-px w-6 bg-line" aria-hidden="true" />
+                  ) : null}
+                  <span
+                    className={
+                      state === "done"
+                        ? "text-emerald-300"
+                        : state === "current"
+                          ? "text-accent"
+                          : "text-slate-500"
+                    }
+                  >
+                    {index + 1}. {step}
+                    {state === "done" ? " ✓" : ""}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      ) : null}
+
+      {status === "idle" && (isCreatorWallet || !hasContract || !hasCreator) ? (
+        <p className="mt-5 text-sm leading-6 text-amber-200/90">
+          {disabledReason}
+        </p>
       ) : null}
 
       <button
         type="button"
         onClick={sendTip}
         disabled={Boolean(disabledReason) || isBusy}
-        className={`${primaryButtonClass} mt-4 w-full`}
+        className={`${primaryButtonClass} mt-6 w-full`}
       >
         {buttonLabel}
       </button>
 
       {error ? (
-        <p className="mt-3 rounded-lg border border-red-300/25 bg-red-300/10 p-3 text-sm text-red-100">
+        <p className="mt-3 rounded-xl border border-red-300/25 bg-red-300/10 p-3 text-sm text-red-100">
           {error}
         </p>
       ) : null}
 
-      <p className="mt-4 text-center text-sm text-slate-500">
-        Contract{" "}
-        <AddressLink address={ARCTIPJAR_CONTRACT_ADDRESS} /> · Two wallet
-        confirmations: approve, then send.
+      <p className="mt-5 text-xs text-slate-600">
+        Contract <AddressLink address={ARCTIPJAR_CONTRACT_ADDRESS} />
       </p>
     </div>
   );
