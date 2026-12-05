@@ -3,16 +3,19 @@
 import { useEffect, useState } from "react";
 import { AddressLink, Stat, TipFeedRow } from "@/components/ui";
 import { formatRelativeTime, formatUsdc } from "@/lib/format";
-import {
-  fetchTipEvents,
-  TIP_LOG_BLOCK_RANGE_LABEL,
-  type TipEvent,
-} from "@/lib/tips";
+import { fetchTipEvents, type TipEvent } from "@/lib/tips";
 
 const DASHBOARD_REFRESH_INTERVAL_MS = 15000;
 
-export function DashboardEvents() {
+export function DashboardEvents({
+  onScannedBlocksLabel,
+}: {
+  onScannedBlocksLabel?: (label: string) => void;
+}) {
   const [events, setEvents] = useState<TipEvent[]>([]);
+  const [scannedBlocksLabel, setScannedBlocksLabel] = useState<
+    string | null
+  >(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -27,12 +30,14 @@ export function DashboardEvents() {
       }
 
       try {
-        const nextEvents = await fetchTipEvents();
+        const result = await fetchTipEvents();
 
         if (!isMounted) return;
 
         setError(null);
-        setEvents(nextEvents);
+        setEvents(result.events);
+        setScannedBlocksLabel(result.scannedBlocksLabel);
+        onScannedBlocksLabel?.(result.scannedBlocksLabel);
       } catch (caughtError) {
         if (!isMounted) return;
 
@@ -57,7 +62,7 @@ export function DashboardEvents() {
       isMounted = false;
       clearInterval(intervalId);
     };
-  }, []);
+  }, [onScannedBlocksLabel]);
 
   const totalTipped = events.reduce(
     (total, event) => total + event.amount,
@@ -92,8 +97,7 @@ export function DashboardEvents() {
         <div className="py-16 text-center">
           <p className="text-lg font-semibold">No recent tips</p>
           <p className="mt-2 text-sm text-slate-400">
-            No TipSent events in the latest {TIP_LOG_BLOCK_RANGE_LABEL}{" "}
-            blocks.
+            No TipSent events in the latest {scannedBlocksLabel} blocks.
           </p>
         </div>
       ) : (
