@@ -32,7 +32,7 @@ export function ConnectWalletButton() {
             type="button"
             onClick={onClick}
             disabled={!ready}
-            className="rounded-lg bg-cyan-300 px-4 py-2 text-sm font-bold text-slate-950 transition hover:bg-cyan-200 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-ink transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
           >
             {label}
           </button>

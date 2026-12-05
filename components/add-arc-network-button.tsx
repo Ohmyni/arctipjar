@@ -35,8 +35,10 @@ function getWalletErrorCode(error: unknown) {
 
 export function ArcTestnetNotice() {
   return (
-    <p className="rounded-lg border border-cyan-300/20 bg-cyan-300/10 px-4 py-3 text-sm leading-6 text-cyan-50">
-      ArcTipJar currently supports Arc Testnet with real USDC testnet tipping.
+    <p className="rounded-lg border border-line bg-surface px-4 py-3 text-sm leading-6 text-slate-300">
+      <span className="font-semibold text-slate-100">Arc Testnet.</span>{" "}
+      ArcTipJar runs on Arc Testnet. Tips use testnet USDC, which has no
+      real-world value.
     </p>
   );
 }
@@ -125,7 +127,7 @@ export function AddArcNetworkButton() {
         type="button"
         onClick={handleArcTestnetClick}
         disabled={isAdding}
-        className="rounded-lg border border-cyan-300/30 bg-cyan-300/10 px-4 py-2 text-sm font-bold text-cyan-100 transition hover:bg-cyan-300/20 disabled:cursor-not-allowed disabled:opacity-60"
+        className="rounded-lg border border-line px-4 py-2 text-sm font-semibold text-slate-200 transition hover:border-accent/40 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {buttonLabel}
       </button>
