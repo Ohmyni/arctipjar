@@ -15,7 +15,7 @@ const features = [
   {
     title: "Simple tip links",
     description:
-      "Launch a clean public page for a creator, project, or community and share it anywhere.",
+      "Create a public page for a creator, project, or community and share the link anywhere.",
   },
   {
     title: "USDC payments",
@@ -25,12 +25,12 @@ const features = [
   {
     title: "Onchain receipts",
     description:
-      "Successful tips redirect to a receipt page with the ArcScan transaction link.",
+      "Successful tips redirect to a receipt page that shows the transaction hash, checks for the TipSent event, and links to ArcScan.",
   },
   {
-    title: "Creator dashboard",
+    title: "Activity dashboard",
     description:
-      "Track totals, supporters, and recent activity from one simple dashboard view.",
+      "See total tipped, supporter count, and recent tips across all jars, read from TipSent events on Arc Testnet.",
   },
 ];
 
@@ -154,9 +154,11 @@ export default function Home() {
                   A
                 </div>
                 <div>
-                  <p className="text-sm text-cyan-200">Featured creator</p>
+                  <p className="text-sm text-cyan-200">Demo jar</p>
                   <h2 className="mt-1 text-2xl font-bold">@arc</h2>
-                  <p className="text-sm text-slate-400">Arc ecosystem notes</p>
+                  <p className="text-sm text-slate-400">
+                    The built-in demo profile
+                  </p>
                 </div>
               </div>
               <span className="rounded-full border border-cyan-300/25 bg-cyan-300/10 px-3 py-1 text-xs font-semibold text-cyan-100">
@@ -165,8 +167,7 @@ export default function Home() {
             </div>
 
             <p className="mt-6 rounded-lg bg-white/[0.04] p-4 text-sm leading-6 text-slate-300">
-              Funding public writing, builder experiments, and community guides
-              for people exploring Arc.
+              Support Arc ecosystem notes and builder experiments.
             </p>
 
             <div className="mt-5 grid grid-cols-3 gap-3">
