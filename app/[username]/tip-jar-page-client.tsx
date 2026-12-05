@@ -3,11 +3,15 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { isAddress } from "viem";
+import { ArcTestnetNotice } from "@/components/add-arc-network-button";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import {
-  AddArcNetworkButton,
-  ArcTestnetNotice,
-} from "@/components/add-arc-network-button";
-import { ConnectWalletButton } from "@/components/connect-wallet-button";
+  AddressLink,
+  cardClass,
+  primaryButtonClass,
+  wellClass,
+} from "@/components/ui";
 import {
   defaultArcProfile,
   mapProfileRow,
@@ -15,15 +19,12 @@ import {
   type TipJarProfile,
 } from "@/lib/profiles";
 import { getSupabaseBrowserClient } from "@/lib/supabase";
+import { JarActivity } from "./jar-activity";
 import { TipForm } from "./tip-form";
 
 type TipJarPageClientProps = {
   username: string;
 };
-
-function shortenAddress(address: string) {
-  return `${address.slice(0, 6)}...${address.slice(-4)}`;
-}
 
 export function TipJarPageClient({ username }: TipJarPageClientProps) {
   const normalizedUsername = username.toLowerCase();
@@ -31,6 +32,7 @@ export function TipJarPageClient({ username }: TipJarPageClientProps) {
   const [profile, setProfile] = useState<TipJarProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -38,12 +40,14 @@ export function TipJarPageClient({ username }: TipJarPageClientProps) {
     async function loadProfile() {
       setIsLoading(true);
       setLoadError(null);
+      setLoadFailed(false);
 
       const supabase = getSupabaseBrowserClient();
 
       if (!supabase) {
         if (isMounted) {
           setProfile(isDefaultArcProfile ? defaultArcProfile : null);
+          setLoadFailed(!isDefaultArcProfile);
           setLoadError(
             isDefaultArcProfile
               ? null
@@ -65,8 +69,14 @@ export function TipJarPageClient({ username }: TipJarPageClientProps) {
       if (!isMounted) return;
 
       if (error) {
+        console.error(error);
         setProfile(isDefaultArcProfile ? defaultArcProfile : null);
-        setLoadError(error.message);
+        setLoadFailed(!isDefaultArcProfile);
+        setLoadError(
+          isDefaultArcProfile
+            ? null
+            : "Profile storage could not be reached, so this tip jar cannot be loaded right now. Try again later.",
+        );
         setIsLoading(false);
         return;
       }
@@ -78,7 +88,12 @@ export function TipJarPageClient({ username }: TipJarPageClientProps) {
           setProfile(mapProfileRow(row));
         } else {
           setProfile(isDefaultArcProfile ? defaultArcProfile : null);
-          setLoadError("This profile has an invalid recipient wallet.");
+          setLoadFailed(!isDefaultArcProfile);
+          setLoadError(
+            isDefaultArcProfile
+              ? null
+              : "This profile has an invalid recipient wallet.",
+          );
         }
       } else {
         setProfile(isDefaultArcProfile ? defaultArcProfile : null);
@@ -96,69 +111,62 @@ export function TipJarPageClient({ username }: TipJarPageClientProps) {
 
   if (isLoading) {
     return (
-      <main className="min-h-screen bg-[#06111f] px-6 py-10 text-white">
-        <div className="mx-auto max-w-5xl text-slate-300">Loading tip jar...</div>
-      </main>
+      <div className="flex min-h-screen flex-col bg-ink text-slate-100">
+        <SiteHeader />
+        <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-16">
+          <p className="text-slate-400">Loading tip jar…</p>
+        </main>
+        <SiteFooter />
+      </div>
     );
   }
 
   if (!profile) {
     return (
-      <main className="min-h-screen bg-[#06111f] px-6 py-10 text-white">
-        <div className="mx-auto max-w-3xl">
-          <Link href="/" className="font-bold">
-            ArcTipJar
-          </Link>
-          <section className="mt-10 rounded-lg border border-white/10 bg-white/[0.06] p-8 text-center">
-            <h1 className="text-3xl font-bold">Tip jar not found</h1>
-            <p className="mt-4 text-slate-300">
-              {loadError ?? "This tip jar was not found."}
+      <div className="flex min-h-screen flex-col bg-ink text-slate-100">
+        <SiteHeader />
+        <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-16">
+          <section className={`${cardClass} mx-auto max-w-2xl p-8 text-center`}>
+            <h1 className="text-3xl font-semibold tracking-tight">
+              {loadFailed ? "Tip jar could not be loaded" : "Tip jar not found"}
+            </h1>
+            <p className="mt-3 text-slate-400">
+              {loadError ?? `No tip jar exists for @${normalizedUsername}.`}
             </p>
             <Link
               href="/create"
-              className="mt-6 inline-flex rounded-lg bg-cyan-300 px-5 py-3 font-semibold text-slate-950 transition hover:bg-cyan-200"
+              className={`${primaryButtonClass} mt-6 inline-block`}
             >
-              Create public jar
+              Create your jar
             </Link>
           </section>
-        </div>
-      </main>
+        </main>
+        <SiteFooter />
+      </div>
     );
   }
 
   const initial = profile.displayName.slice(0, 1).toUpperCase() || "A";
 
   return (
-    <main className="min-h-screen bg-[#06111f] px-6 py-10 text-white">
-      <div className="mx-auto max-w-5xl">
-        <div className="mb-8 flex items-center justify-between">
-          <Link href="/" className="font-bold">
-            ArcTipJar
-          </Link>
-          <div className="flex items-center gap-3">
-            <Link
-              href="/create"
-              className="hidden rounded-lg border border-white/15 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:bg-white/10 sm:inline-flex"
-            >
-              Create jar
-            </Link>
-            <AddArcNetworkButton />
-            <ConnectWalletButton />
-          </div>
-        </div>
-
+    <div className="flex min-h-screen flex-col bg-ink text-slate-100">
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">
         <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-          <section className="rounded-lg border border-white/10 bg-white/[0.06] p-6">
-            <span className="mb-5 inline-flex rounded-full border border-emerald-300/25 bg-emerald-300/10 px-3 py-1 text-xs font-semibold text-emerald-100">
-              Live on Arc Testnet
-            </span>
+          <section className={`${cardClass} p-6`}>
             <div className="flex items-start gap-5">
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-cyan-300 text-3xl font-black text-slate-950">
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-accent text-2xl font-bold text-accent-ink">
                 {initial}
               </div>
-              <div>
-                <p className="text-sm font-medium text-cyan-200">Creator jar</p>
-                <h1 className="mt-1 text-3xl font-bold">{profile.displayName}</h1>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-3">
+                  <h1 className="text-3xl font-semibold tracking-tight">
+                    {profile.displayName}
+                  </h1>
+                  <span className="rounded-full border border-line px-2.5 py-0.5 text-xs font-medium text-slate-300">
+                    Arc Testnet
+                  </span>
+                </div>
                 <p className="mt-1 text-slate-400">@{profile.username}</p>
                 <p className="mt-3 leading-7 text-slate-300">
                   {profile.bio || "Send a USDC tip on Arc Testnet and leave a note."}
@@ -168,7 +176,7 @@ export function TipJarPageClient({ username }: TipJarPageClientProps) {
                     href={profile.socialLink}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-3 inline-flex text-sm font-medium text-cyan-200 hover:text-cyan-100"
+                    className="mt-3 inline-block break-all text-sm font-medium text-accent/90 transition hover:text-accent-hover"
                   >
                     {profile.socialLink}
                   </a>
@@ -176,28 +184,31 @@ export function TipJarPageClient({ username }: TipJarPageClientProps) {
               </div>
             </div>
 
-            <div className="mt-6 grid gap-3 border-t border-white/10 pt-6 sm:grid-cols-2">
-              <div className="rounded-lg bg-slate-950/70 p-4">
+            <div className="mt-6 grid gap-3 border-t border-line pt-6 sm:grid-cols-2">
+              <div className={`${wellClass} p-4`}>
                 <p className="text-sm text-slate-400">Recipient</p>
-                <p className="mt-2 font-mono text-sm font-bold text-cyan-100">
-                  {shortenAddress(profile.recipientWallet)}
+                <p className="mt-1.5 text-sm">
+                  <AddressLink address={profile.recipientWallet} />
                 </p>
               </div>
-              <div className="rounded-lg bg-slate-950/70 p-4">
+              <div className={`${wellClass} p-4`}>
                 <p className="text-sm text-slate-400">Network</p>
-                <p className="mt-2 text-xl font-bold">Arc Testnet</p>
+                <p className="mt-1.5 font-semibold">Arc Testnet</p>
               </div>
             </div>
           </section>
 
-          <section className="rounded-lg border border-white/10 bg-white/[0.06] p-6 shadow-2xl shadow-cyan-950/30">
+          <section className={`${cardClass} p-6`}>
             <TipForm profile={profile} />
-            <div className="mt-4">
+            <div className="mt-5">
               <ArcTestnetNotice />
             </div>
           </section>
         </div>
-      </div>
-    </main>
+
+        <JarActivity recipientWallet={profile.recipientWallet} />
+      </main>
+      <SiteFooter />
+    </div>
   );
 }
