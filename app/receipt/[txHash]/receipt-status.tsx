@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { parseEventLogs, type Hash } from "viem";
-import { wellClass } from "@/components/ui";
 import { ARCTIPJAR_CONTRACT_ADDRESS, arcTipJarAbi } from "@/lib/contracts";
 import { publicClient } from "@/lib/tips";
 
@@ -39,6 +38,37 @@ async function checkTipSentEvent(txHash: string) {
       ARCTIPJAR_CONTRACT_ADDRESS.toLowerCase(),
   );
 }
+
+const statusPresentation: Record<
+  ReceiptStatusState,
+  { word: string; line: string; className: string }
+> = {
+  confirmed: {
+    word: "Confirmed",
+    line: "TipSent event confirmed onchain.",
+    className: "text-emerald-300",
+  },
+  pending: {
+    word: "Confirming…",
+    line: "Waiting for the TipSent event to appear onchain.",
+    className: "text-amber-200",
+  },
+  waiting: {
+    word: "Still confirming",
+    line: "Taking longer than usual. Check ArcScan for the latest status.",
+    className: "text-accent",
+  },
+  notatip: {
+    word: "Not a tip",
+    line: "Confirmed onchain, but this transaction has no TipSent event from the ArcTipJar contract.",
+    className: "text-slate-100",
+  },
+  invalid: {
+    word: "Invalid hash",
+    line: "This link does not contain a valid transaction hash.",
+    className: "text-slate-100",
+  },
+};
 
 export function ReceiptStatus({ txHash }: { txHash: string }) {
   const [state, setState] = useState<ReceiptStatusState>(() =>
@@ -92,66 +122,17 @@ export function ReceiptStatus({ txHash }: { txHash: string }) {
     };
   }, [txHash]);
 
-  if (state === "invalid") {
-    return (
-      <div className={`${wellClass} mt-3 px-4 py-3.5`}>
-        <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
-          Confirmation status
-        </p>
-        <p className="mt-2 text-sm leading-6 text-slate-300">
-          This link does not contain a valid transaction hash, so ArcTipJar
-          cannot check the TipSent event for it.
-        </p>
-      </div>
-    );
-  }
-
-  if (state === "notatip") {
-    return (
-      <div className={`${wellClass} mt-3 px-4 py-3.5`}>
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
-            Confirmation status
-          </p>
-          <span className="rounded-full border border-line px-3 py-1 text-xs font-semibold text-slate-200">
-            Not a tip transaction
-          </span>
-        </div>
-        <p className="mt-2 text-sm leading-6 text-slate-300">
-          This transaction is confirmed onchain, but it does not contain a
-          TipSent event from the ArcTipJar contract, so it is not a tip sent
-          through ArcTipJar.
-        </p>
-      </div>
-    );
-  }
+  const presentation = statusPresentation[state];
 
   return (
-    <div className={`${wellClass} mt-3 px-4 py-3.5`}>
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
-          Confirmation status
-        </p>
-        {state === "confirmed" ? (
-          <span className="rounded-full border border-emerald-300/25 bg-emerald-300/10 px-3 py-1 text-xs font-semibold text-emerald-200">
-            Confirmed onchain
-          </span>
-        ) : state === "waiting" ? (
-          <span className="rounded-full border border-accent/25 bg-accent/10 px-3 py-1 text-xs font-semibold text-accent">
-            Still confirming
-          </span>
-        ) : (
-          <span className="rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1 text-xs font-semibold text-amber-100">
-            Confirming onchain
-          </span>
-        )}
-      </div>
-      <p className="mt-2 text-sm leading-6 text-slate-300">
-        {state === "confirmed"
-          ? "The TipSent event for this transaction is confirmed onchain, so this tip is part of the onchain record the dashboard reads."
-          : state === "waiting"
-            ? "This is taking longer than usual. The transaction may still be processing, so use ArcScan below to check the latest status."
-            : "This transaction was submitted, and ArcTipJar is waiting for its TipSent event to appear onchain. A confirmed transaction can take a few moments to show up in the dashboard."}
+    <div>
+      <p
+        className={`text-4xl font-semibold tracking-tight sm:text-5xl ${presentation.className}`}
+      >
+        {presentation.word}
+      </p>
+      <p className="mt-3 text-[15px] leading-7 text-slate-400">
+        {presentation.line}
       </p>
     </div>
   );
