@@ -2,8 +2,8 @@ import type { Chain } from "viem";
 
 export const ARC_CHAIN_ID = 5042002;
 export const ARC_CHAIN_ID_HEX = "0x4cef52";
-export const ARC_RPC_URL = "https://rpc.testnet.arc.network";
-export const ARC_WS_URL = "wss://rpc.testnet.arc.network";
+export const ARC_RPC_URL = "https://rpc.testnet.arc.io";
+export const ARC_WS_URL = "wss://rpc.testnet.arc.io";
 export const ARC_EXPLORER_URL = "https://testnet.arcscan.app";
 export const ARC_FAUCET_URL = "https://faucet.circle.com";
 
