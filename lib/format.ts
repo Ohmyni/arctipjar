@@ -33,3 +33,34 @@ export function formatTimestamp(timestampSeconds: bigint) {
 
   return timestampFormatter.format(new Date(Number(timestampSeconds) * 1000));
 }
+
+// Compact age for feed rows: "just now", "5m", "2h", "3d", then the
+// absolute date once a tip is older than a month.
+export function formatRelativeTime(timestampSeconds: bigint) {
+  if (timestampSeconds <= BigInt(0)) {
+    return "";
+  }
+
+  const seconds = Math.floor(Date.now() / 1000) - Number(timestampSeconds);
+
+  if (seconds < 60) {
+    return "just now";
+  }
+
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) {
+    return `${minutes}m ago`;
+  }
+
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) {
+    return `${hours}h ago`;
+  }
+
+  const days = Math.floor(hours / 24);
+  if (days < 30) {
+    return `${days}d ago`;
+  }
+
+  return timestampFormatter.format(new Date(Number(timestampSeconds) * 1000));
+}
