@@ -4,11 +4,7 @@ import { useEffect, useState } from "react";
 import type { Address } from "viem";
 import { Stat, TipFeedRow } from "@/components/ui";
 import { formatUsdc } from "@/lib/format";
-import {
-  fetchTipEvents,
-  TIP_LOG_BLOCK_RANGE_LABEL,
-  type TipEvent,
-} from "@/lib/tips";
+import { fetchTipEvents, type TipEvent } from "@/lib/tips";
 
 const JAR_REFRESH_INTERVAL_MS = 20000;
 const RECENT_TIPS_SHOWN = 5;
@@ -19,6 +15,9 @@ export function JarActivity({
   recipientWallet: Address;
 }) {
   const [events, setEvents] = useState<TipEvent[]>([]);
+  const [scannedBlocksLabel, setScannedBlocksLabel] = useState<
+    string | null
+  >(null);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
 
@@ -28,12 +27,13 @@ export function JarActivity({
 
     async function loadEvents() {
       try {
-        const nextEvents = await fetchTipEvents({ creator: recipientWallet });
+        const result = await fetchTipEvents({ creator: recipientWallet });
 
         if (!isMounted) return;
 
         setHasError(false);
-        setEvents(nextEvents);
+        setEvents(result.events);
+        setScannedBlocksLabel(result.scannedBlocksLabel);
       } catch (caughtError) {
         if (!isMounted) return;
 
@@ -73,7 +73,9 @@ export function JarActivity({
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-2xl font-semibold tracking-tight">Activity</h2>
         <p className="text-xs text-slate-500">
-          Last {TIP_LOG_BLOCK_RANGE_LABEL} blocks
+          {scannedBlocksLabel
+            ? `Last ${scannedBlocksLabel} blocks`
+            : "Recent blocks"}
         </p>
       </div>
 
@@ -97,7 +99,7 @@ export function JarActivity({
         </p>
       ) : events.length === 0 ? (
         <p className="py-10 text-sm text-slate-400">
-          No tips in the last {TIP_LOG_BLOCK_RANGE_LABEL} blocks yet.
+          No tips in the last {scannedBlocksLabel} blocks yet.
         </p>
       ) : (
         <ul className="divide-y divide-line">
