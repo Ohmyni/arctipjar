@@ -33,16 +33,6 @@ function getWalletErrorCode(error: unknown) {
     : undefined;
 }
 
-export function ArcTestnetNotice() {
-  return (
-    <p className="rounded-lg border border-line bg-surface px-4 py-3 text-sm leading-6 text-slate-300">
-      <span className="font-semibold text-slate-100">Arc Testnet.</span>{" "}
-      ArcTipJar runs on Arc Testnet. Tips use testnet USDC, which has no
-      real-world value.
-    </p>
-  );
-}
-
 export function AddArcNetworkButton() {
   const chainId = useChainId();
   const [message, setMessage] = useState<string | null>(null);
