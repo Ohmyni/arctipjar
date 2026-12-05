@@ -3,17 +3,16 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { cardClass, TipFeedRow } from "@/components/ui";
-import {
-  fetchTipEvents,
-  TIP_LOG_BLOCK_RANGE_LABEL,
-  type TipEvent,
-} from "@/lib/tips";
+import { fetchTipEvents, type TipEvent } from "@/lib/tips";
 
 const FEED_REFRESH_INTERVAL_MS = 20000;
 const FEED_TIPS_SHOWN = 6;
 
 export function RecentTips() {
   const [events, setEvents] = useState<TipEvent[]>([]);
+  const [scannedBlocksLabel, setScannedBlocksLabel] = useState<
+    string | null
+  >(null);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
 
@@ -23,12 +22,13 @@ export function RecentTips() {
 
     async function loadEvents() {
       try {
-        const nextEvents = await fetchTipEvents();
+        const result = await fetchTipEvents();
 
         if (!isMounted) return;
 
         setHasError(false);
-        setEvents(nextEvents);
+        setEvents(result.events);
+        setScannedBlocksLabel(result.scannedBlocksLabel);
       } catch (caughtError) {
         if (!isMounted) return;
 
@@ -96,7 +96,7 @@ export function RecentTips() {
         </p>
       ) : events.length === 0 ? (
         <p className="px-5 py-12 text-sm text-slate-400 sm:px-6">
-          No tips in the last {TIP_LOG_BLOCK_RANGE_LABEL} blocks yet.{" "}
+          No tips in the last {scannedBlocksLabel} blocks yet.{" "}
           <Link
             href="/arc"
             className="font-medium text-accent/90 hover:text-accent-hover"
